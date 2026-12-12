@@ -39,6 +39,10 @@
                         </td>
                         <td class="px-4 py-3 text-gray-500">{{ $page->updated_at->format('M j, Y') }}</td>
                         <td class="px-4 py-3 text-right">
+                            @if ($page->is_published)
+                                <a href="{{ route('page.show', $page->slug) }}" target="_blank" rel="noopener"
+                                   class="mr-3 text-gray-600 hover:underline">View</a>
+                            @endif
                             <a href="{{ route('admin.pages.edit', $page) }}" class="text-orange-600 hover:underline">Edit</a>
                             <form method="POST" action="{{ route('admin.pages.destroy', $page) }}" class="ml-3 inline"
                                   onsubmit="return confirm('Delete this page?')">

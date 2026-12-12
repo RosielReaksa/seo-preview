@@ -8,11 +8,11 @@
     <link rel="canonical" href="@yield('canonical', url('/'))">
     <meta property="og:title" content="@yield('meta-title', config('app.name'))">
     <meta property="og:description" content="@yield('meta-description', 'Fresh Cambodian coffee, roasted and brewed every morning in Phnom Penh.')">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="@yield('canonical', url('/'))">
     <meta property="og:type" content="website">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-orange-50 text-gray-800">
+<body class="flex min-h-screen flex-col bg-orange-50 text-gray-800">
     <header class="border-b border-orange-100 bg-white">
         <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2 text-lg font-bold text-orange-700">
@@ -25,7 +25,7 @@
             </nav>
         </div>
     </header>
-    <main class="mx-auto max-w-4xl px-4 py-10">
+    <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
         @yield('content')
     </main>
     <footer class="border-t border-orange-100 bg-white py-6 text-center text-sm text-gray-500">

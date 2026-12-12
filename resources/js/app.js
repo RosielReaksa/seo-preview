@@ -1,5 +1,21 @@
 import Alpine from 'alpinejs';
 
+const stripTags = (text) => String(text ?? '').replace(/<[^>]*>/g, '');
+const squish = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+const limitText = (text, max, suffix = '…') => {
+    if (text.length <= max) {
+        return text;
+    }
+
+    return text.slice(0, max).trimEnd() + suffix;
+};
+const escapeAttr = (text) =>
+    String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
 window.seoForm = (initial = {}) => ({
     title: initial.title ?? '',
     slug: initial.slug ?? '',
@@ -8,6 +24,7 @@ window.seoForm = (initial = {}) => ({
     content: initial.content ?? '',
     appUrl: initial.appUrl ?? '',
     slugTouched: Boolean(initial.slug),
+    device: 'desktop',
 
     init() {
         this.$watch('title', (value) => {
@@ -23,8 +40,40 @@ window.seoForm = (initial = {}) => ({
         });
     },
 
+    get rawTitle() {
+        return squish(this.seoTitle) || squish(this.title);
+    },
+
+    get fallbackContentDescription() {
+        const cleaned = squish(stripTags(this.content));
+
+        if (!cleaned) {
+            return '';
+        }
+
+        return limitText(cleaned, 155, '...');
+    },
+
+    get rawDescription() {
+        const explicit = squish(this.metaDescription);
+
+        return explicit || this.fallbackContentDescription;
+    },
+
+    get effectiveTitleLength() {
+        return this.rawTitle.length;
+    },
+
+    get effectiveDescriptionLength() {
+        return this.rawDescription.length;
+    },
+
     get previewTitle() {
-        return this.seoTitle || this.title || 'Page title';
+        if (!this.rawTitle) {
+            return 'Page title';
+        }
+
+        return limitText(this.rawTitle, 60, '…');
     },
 
     get previewUrl() {
@@ -38,15 +87,27 @@ window.seoForm = (initial = {}) => ({
     },
 
     get previewDescription() {
-        if (this.metaDescription) {
-            return this.metaDescription;
+        if (!this.rawDescription) {
+            return 'Add a meta description so visitors see a summary in search results.';
         }
 
-        if (this.content) {
-            return this.content.replace(/\s+/g, ' ').trim().slice(0, 155);
-        }
+        return limitText(this.rawDescription, 160, '…');
+    },
 
-        return 'Add a meta description so visitors see a summary in search results.';
+    get metaTagsHtml() {
+        const titleText = escapeAttr(this.rawTitle || 'Page title');
+        const descText = escapeAttr(
+            this.rawDescription || 'Fresh Cambodian coffee, roasted and brewed every morning in Phnom Penh.'
+        );
+        const canonical = escapeAttr(this.previewUrl);
+
+        return [
+            `<title>${titleText}</title>`,
+            `<meta name="description" content="${descText}">`,
+            `<link rel="canonical" href="${canonical}">`,
+            `<meta property="og:title" content="${titleText}">`,
+            `<meta property="og:description" content="${descText}">`,
+        ].join('\n');
     },
 });
 

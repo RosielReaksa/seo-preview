@@ -10,6 +10,13 @@ class Page extends Model
 {
     use HasFactory;
 
+    /**
+     * Top-level application paths that cannot be claimed by dynamic page slugs.
+     *
+     * @var array<int, string>
+     */
+    public const array RESERVED_SLUGS = ['admin', 'login', 'logout', 'dashboard', 'api', 'up', 'sitemap'];
+
     protected $fillable = [
         'title',
         'slug',
@@ -28,13 +35,16 @@ class Page extends Model
 
     public function metaTitle(): string
     {
-        return $this->seo_title ?: $this->title;
+        return filled($this->seo_title) ? trim((string) $this->seo_title) : $this->title;
     }
 
     public function metaDescription(): string
     {
-        return $this->meta_description
-            ?: Str::limit(strip_tags((string) $this->content), 155);
+        if (filled($this->meta_description)) {
+            return Str::squish((string) $this->meta_description);
+        }
+
+        return Str::limit(Str::squish(strip_tags((string) $this->content)), 155);
     }
 
     public function url(): string

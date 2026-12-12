@@ -11,7 +11,7 @@
             <a href="{{ route('page.show', $page->slug) }}"
                class="group rounded-xl border border-orange-100 bg-white p-5 shadow-sm transition hover:shadow-md">
                 <h2 class="text-lg font-semibold text-orange-700 group-hover:underline">{{ $page->title }}</h2>
-                <p class="mt-2 line-clamp-3 text-sm text-gray-600">{{ $page->metaDescription() }}</p>
+                <p class="mt-2 line-clamp-3 wrap-anywhere text-sm text-gray-600">{{ $page->metaDescription() }}</p>
             </a>
         @empty
             <p class="text-gray-500">No pages published yet.</p>

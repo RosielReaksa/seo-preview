@@ -1,58 +1,128 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sunrise Coffee — SEO Preview (Dynamic Pages CMS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel web application built for **Web and Cloud Technology Part II** (Faculty of Engineering, RUPP — Topic #8: **SEO Preview**).
 
-## About Laravel
+Admins can create and edit dynamic pages with a **live Google-style search engine preview**, character limit guardrails, live `<head>` meta tag output, XML sitemap generation, and a Sanctum-secured RESTful API.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Backend:** PHP 8.5, Laravel 13, Laravel Sanctum, SQLite
+- **Frontend:** Blade Templates, Alpine.js, Tailwind CSS v4, Vite
+- **Testing:** PHPUnit 12
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup & Running Locally
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- **Site URL:** `http://127.0.0.1:8000`
+- **Admin Login:** `http://127.0.0.1:8000/login`
+- **Demo Credentials:** `admin@example.com` / `password`
 
-## Contributing
+Run the automated test suite:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan test --compact
+```
 
-## Code of Conduct
+## Key Features
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Dynamic Pages CRUD:** Create, edit, publish/draft, and delete pages at `/admin/pages`.
+- **Live Google SERP Preview:** Updates in real time as you type, with Desktop/Mobile toggle, 60/160-character warning counters, real ellipsis (`…`) truncation, and live generated `<head>` HTML tag preview.
+- **Smart Fallbacks & Validation:**
+  - `slug` auto-generates from `title` if blank, rejects reserved paths (`admin`, `login`, `logout`, `dashboard`, `api`, `up`, `sitemap`), and validates uniqueness before saving.
+  - `metaTitle()` falls back to `title`; `metaDescription()` squishes whitespace, strips HTML tags, and falls back to the first 155 characters of `content`.
+- **Public SEO Output & Sitemap:** Published pages render `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags (`og:title`, `og:description`, `og:url`). Draft pages return `404` and stay excluded from `/sitemap.xml`.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## RESTful API Documentation
 
-## License
+Base URL: `http://127.0.0.1:8000/api`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+All responses use `application/json`. Write endpoints require a Laravel Sanctum Bearer token in the `Authorization` header:
+
+```http
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer <ACCESS_TOKEN>
+```
+
+### Endpoints
+
+| Method | Endpoint | Auth | Description | Status Codes |
+|---|---|---|---|---|
+| `POST` | `/api/login` | Public | Exchange credentials for a Sanctum Bearer token | `200`, `401`, `422` |
+| `POST` | `/api/logout` | Bearer | Revoke the current Bearer token | `200`, `401` |
+| `GET` | `/api/pages` | Public | List published pages (paginated) | `200` |
+| `GET` | `/api/pages/{slug}` | Public | Show one published page by slug | `200`, `404` |
+| `POST` | `/api/pages` | Bearer | Create a new page | `201`, `401`, `422` |
+| `PUT` / `PATCH` | `/api/pages/{id}` | Bearer | Update or partially update a page | `200`, `401`, `404`, `422` |
+| `DELETE` | `/api/pages/{id}` | Bearer | Delete a page | `204`, `401`, `404` |
+
+### Examples
+
+#### 1. Authenticate (`POST /api/login`)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"password","device_name":"curl"}'
+```
+
+Response (`200 OK`):
+
+```json
+{
+  "token_type": "Bearer",
+  "access_token": "1|exampleSanctumToken...",
+  "user": {
+    "id": 1,
+    "name": "Admin",
+    "email": "admin@example.com"
+  }
+}
+```
+
+#### 2. Read Published Page (`GET /api/pages/about-us`)
+
+```bash
+curl -H "Accept: application/json" http://127.0.0.1:8000/api/pages/about-us
+```
+
+Response (`200 OK`):
+
+```json
+{
+  "data": {
+    "id": 1,
+    "title": "About Us",
+    "slug": "about-us",
+    "url": "http://127.0.0.1:8000/about-us",
+    "content": "Sunrise Coffee started in 2019...",
+    "seo_title": "About Sunrise Coffee — Roasted Fresh Since 2019",
+    "meta_title": "About Sunrise Coffee — Roasted Fresh Since 2019",
+    "meta_description": "Meet the team behind Sunrise Coffee...",
+    "is_published": true,
+    "updated_at": "2026-12-11T00:00:00+00:00"
+  }
+}
+```
+
+#### 3. Create Page (`POST /api/pages`)
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/pages \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -d '{"title":"Weekend Special","content":"Free pastry with any latte.","is_published":true}'
+```

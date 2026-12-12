@@ -7,7 +7,6 @@ use App\Http\Requests\StorePageRequest;
 use App\Http\Requests\UpdatePageRequest;
 use App\Models\Page;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -55,7 +54,6 @@ class PageController extends Controller
 
     private function pageData(array $data, StorePageRequest|UpdatePageRequest $request): array
     {
-        $data['slug'] = Str::slug(($data['slug'] ?? '') ?: $data['title']);
         $data['is_published'] = $request->boolean('is_published');
 
         return $data;

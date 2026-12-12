@@ -21,7 +21,7 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('Secret Menu');
     }
 
-    public function test_published_page_shows_seo_meta(): void
+    public function test_published_page_shows_seo_meta_and_open_graph_tags(): void
     {
         Page::factory()->create([
             'title' => 'About Us',
@@ -31,10 +31,14 @@ class PublicPagesTest extends TestCase
             'is_published' => true,
         ]);
 
+        $canonical = url('/about-us');
+
         $this->get('/about-us')
             ->assertOk()
             ->assertSee('<title>About Sunrise Coffee</title>', false)
-            ->assertSee('name="description" content="Fresh Cambodian coffee every morning."', false);
+            ->assertSee('name="description" content="Fresh Cambodian coffee every morning."', false)
+            ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$canonical.'">', false);
     }
 
     public function test_draft_page_returns_404(): void
@@ -44,13 +48,14 @@ class PublicPagesTest extends TestCase
         $this->get('/secret')->assertNotFound();
     }
 
-    public function test_sitemap_lists_published_pages_only(): void
+    public function test_sitemap_lists_home_and_published_pages_only(): void
     {
         $published = Page::factory()->create(['slug' => 'about-us', 'is_published' => true]);
         $draft = Page::factory()->create(['slug' => 'secret', 'is_published' => false]);
 
         $content = $this->get('/sitemap.xml')->assertOk()->getContent();
 
+        $this->assertStringContainsString('<loc>'.url('/').'</loc>', $content);
         $this->assertStringContainsString($published->url(), $content);
         $this->assertStringNotContainsString($draft->url(), $content);
     }
